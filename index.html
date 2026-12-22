@@ -50,6 +50,7 @@ dl{display:grid;grid-template-columns:7em minmax(0,1fr);margin:6px 0;font-size:1
 <a class="lk" href="https://www.bit.courts.go.jp/">BIT（裁判所の公式）</a>
 <a class="lk" href="https://xn--55q36pba3495a.com/auction/find?pid=1&amp;q=%E6%B8%85%E7%94%B0%E5%8C%BA%E5%B9%B3%E5%B2%A1">競売公売.com 平岡の検索結果</a>
 <a class="lk" href="https://xn--55q36pba3495a.com/auction/find?pid=1&amp;q=%E6%9C%AD%E5%B9%8C%E5%B8%82%E6%B8%85%E7%94%B0%E5%8C%BA">競売公売.com 清田区の検索結果</a>
+<a class="lk" href="https://opendata-web.site/keibai/91/01100/">オープンポータル 札幌市の一覧</a>
 <a class="lk" href="https://981.jp/ftl/searchRes.do?s.pr=01">981.jp 北海道の一覧</a></div></section>
 <style>
 #yr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:end;height:150px;margin:18px 0 24px}
@@ -63,14 +64,14 @@ dl{display:grid;grid-template-columns:7em minmax(0,1fr);margin:6px 0;font-size:1
 <section><h2>平岡の過去の競売・公売</h2><p class="sub" id="hn"></p>
 <div id="yr"></div><div class="f" id="f"></div><div id="past"></div></section>
 <section style="border:0"><h2>チェックの記録</h2><div id="log" class="sub"></div>
-<p class="sub" style="margin-top:14px">民間サイト「競売公売.com」の掲載内容をもとに更新しています。毎朝1回更新します。掲載の遅れや漏れがありえます。</p></section>
+<p class="sub" style="margin-top:14px">民間サイト「オープンポータル（opendata-web.site）」の掲載内容をもとに更新しています。毎朝1回更新します。掲載の遅れや漏れがありえます。</p></section>
 </main>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const url=u=>/^https:\/\//.test(u||'')?esc(u):'#';
-const man=n=>Number.isFinite(+n)&&n?(+n/1e4).toLocaleString('ja-JP',{maximumFractionDigits:1})+'万円':'未確認';
+const man=n=>Number.isFinite(+n)&&n?(+n/1e4).toLocaleString('ja-JP',{maximumFractionDigits:1})+'万円':'BITで確認';
 const day=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
-const fmt=s=>{const d=day(s);return d?d.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'}):'未確認'};
+const fmt=s=>{const d=day(s);return d?d.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'}):'BITで確認'};
 const left=s=>{const d=day(s),n=new Date();return d?Math.round((d-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5):null};
 const state=x=>{const a=left(x.bidFrom),b=left(x.bidTo),o=left(x.open);
  if(a==null)return'日程は掲載元で確認';if(a>0)return`入札開始まであと${a}日`;if(b==null)return'入札期間中';
@@ -88,7 +89,7 @@ tree(0);
 let H=[],kind='すべて';
 const past=()=>{const k=['すべて',...new Set(H.map(x=>x.type))];
  $('f').innerHTML=k.map(t=>`<button data-k="${esc(t)}" aria-pressed="${t===kind}">${esc(t)}</button>`).join('');
- $('past').innerHTML=H.filter(x=>kind==='すべて'||x.type===kind).map(x=>`<div class="r"><span>${esc(x.date.replaceAll('-','/'))}</span><span><a href="${url(x.url)}">${esc(x.town)}</a> ${esc(x.type)} ${esc(x.area)}㎡${x.age?` 築${esc(x.age)}年`:''}</span><span><b>${man(x.price)}</b></span><span>${esc(x.result)}${x.sold?` ${man(x.sold)}（入札${esc(x.bids)}件）`:''}</span></div>`).join('')};
+ $('past').innerHTML=H.filter(x=>kind==='すべて'||x.type===kind).map(x=>`<div class="r"><span>${esc(x.date.replaceAll('-','/'))}</span><span><a href="${url(x.url)}">${esc(x.town)}</a> ${esc(x.type)} ${x.area?esc(x.area)+'㎡':''}${x.age?` 築${esc(x.age)}年`:''}</span><span><b>${man(x.price)}</b></span><span>${esc(x.result)}${x.sold?` ${man(x.sold)}（入札${esc(x.bids)}件）`:''}</span></div>`).join('')};
 $('f').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;past();[...$('f').children].find(c=>c.dataset.k===kind)?.focus()}};
 const hist=d=>{H=d.rows||[];if(!H.length)return;const c={},ys=H.map(x=>+x.date.slice(0,4));ys.forEach(y=>c[y]=(c[y]||0)+1);
  const a=Math.min(...ys),z=Math.max(...ys,new Date().getFullYear()),m=Math.max(...Object.values(c));let h='';

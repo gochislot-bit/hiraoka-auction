@@ -10,7 +10,7 @@
    "deposit": 1654000,
    "firstSeen": "2026-12-22",
    "floor": "120.90",
-   "id": "304263",
+   "id": "00000025654",
    "land": "201.60",
    "layout": "4LDK",
    "minBid": 6616000,
@@ -18,8 +18,9 @@
    "open": "2027-01-21",
    "price": 8270000,
    "type": "戸建て",
-   "url": "https://xn--55q36pba3495a.com/auction/304263.html",
-   "viewFrom": "2026-12-18"
+   "url": "https://opendata-web.site/keibai/91/map/38111/00000025654/",
+   "viewFrom": "2026-12-18",
+   "bit": "https://www.bit.courts.go.jp/app/detail/pd001/h04?courtId=38111&saleUnitId=00000025654"
   },
   {
    "address": "札幌市清田区北野一条二丁目 112番地1（ロピア北野II）",
@@ -30,7 +31,7 @@
    "deposit": 1266000,
    "firstSeen": "2026-12-22",
    "floor": "67.27",
-   "id": "304269",
+   "id": "00000025651",
    "land": "",
    "layout": "3LDK",
    "minBid": 5064000,
@@ -38,8 +39,9 @@
    "open": "2027-01-21",
    "price": 6330000,
    "type": "マンション",
-   "url": "https://xn--55q36pba3495a.com/auction/304269.html",
-   "viewFrom": "2026-12-18"
+   "url": "https://opendata-web.site/keibai/91/map/38111/00000025651/",
+   "viewFrom": "2026-12-18",
+   "bit": "https://www.bit.courts.go.jp/app/detail/pd001/h04?courtId=38111&saleUnitId=00000025651"
   }
  ],
  "log": [
@@ -47,16 +49,10 @@
    "date": "2026-12-22",
    "hiraoka": 0,
    "kiyota": 2,
-   "note": "取得失敗"
-  },
-  {
-   "date": "2026-12-22",
-   "hiraoka": 0,
-   "kiyota": 2,
    "note": "初回チェック"
   }
  ],
- "ok": false,
+ "ok": true,
  "history": [
   {
    "age": 42,

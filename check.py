@@ -1,121 +1,87 @@
 """清田区の競売物件を1日1回確認し、data.json を更新する（標準ライブラリのみ）。"""
-import datetime, html.parser, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
+import datetime, html.parser, json, os, re, time, unicodedata, urllib.error, urllib.request
 
-BASE = "https://xn--55q36pba3495a.com"
+SOURCE = "https://opendata-web.site/keibai/91/01100/"  # 札幌市の一覧。1日1回、この1ページだけ読む
 WARD, TOWN = "札幌市清田区", "平岡"
 JST = datetime.timezone(datetime.timedelta(hours=9))
 UA = "hiraoka-auction-check/1.0 (personal use; once a day)"
 
 
 class Page(html.parser.HTMLParser):
-    """本文の文字を1行ずつ、リンクは印として残す。"""
+    """<article> ごとに、文字とリンクを取り出す。"""
     def __init__(self, src):
         super().__init__(convert_charrefs=True)
-        self.out, self.links, self.title, self.skip, self.in_title = [], [], "", 0, False
+        self.items, self.cur, self.skip = [], None, 0
         self.feed(src)
-        self.text = "\n".join(self.out)
 
     def handle_starttag(self, tag, attrs):
         if tag in ("script", "style"):
             self.skip += 1
-        self.in_title = tag == "title" or (self.in_title and tag != "body")
+        if tag == "article":
+            self.cur = {"text": [], "links": []}
+            self.items.append(self.cur)
         href = dict(attrs).get("href")
-        if tag == "a" and href:
-            self.links.append(href)
-            self.out.append(f"<<{href}>>")
+        if tag == "a" and href and self.cur:
+            self.cur["links"].append(href)
 
     def handle_endtag(self, tag):
         if tag in ("script", "style") and self.skip:
             self.skip -= 1
-        if tag == "title":
-            self.in_title = False
+        if tag == "article":
+            self.cur = None
 
     def handle_data(self, s):
         s = " ".join(unicodedata.normalize("NFKC", s).split())
-        if self.skip or not s:
-            return
-        if self.in_title:
-            self.title += s
-        else:
-            self.out.append(s)
+        if s and self.cur and not self.skip:
+            self.cur["text"].append(s)
 
 
 def fetch(url):
     for i in range(3):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"{url} に断られました: {e}")  # 拒否されたら繰り返さない
         except OSError as e:
             if i == 2:
                 raise RuntimeError(f"{url} を取得できません: {e}")
             time.sleep(20)
 
 
-def find_ids(src):
-    """一覧ページから清田区の物件番号を返す。0件は明示されているときだけ認める。"""
-    p = Page(src)
-    ids = []
-    parts = re.split(r"<<[^>\n]*/auction/(\d+)\.html[^>\n]*>>", p.text)
-    for n, body in zip(parts[1::2], parts[2::2]):
-        if WARD in body and n not in ids:
-            ids.append(n)
-    if not ids and "該当物件がありません" not in p.text:
-        raise RuntimeError("一覧ページの形が想定と違います")
-    pages = {int(m) for h in p.links for m in re.findall(r"[?&]page=(\d+)", h)}
-    return ids, max(pages, default=1)
-
-
-def dates(text, label, n):
-    m = re.search(rf"{label}\s*((?:\d{{4}})年\d+月\d+日[\s\S]{{0,60}})", text)
-    if not m:
-        return [""] * n
-    out, prev = [], None
-    for y, mo, d in re.findall(r"(?:(\d{4})年)?(\d+)月(\d+)日", m[1])[:n]:
-        y, mo, d = int(y or prev.year), int(mo), int(d)
-        if prev and (y, mo) < (prev.year, prev.month):
-            y += 1
-        prev = datetime.date(y, mo, d)
-        out.append(prev.isoformat())
-    return out + [""] * (n - len(out))
-
-
-def parse_detail(num, src):
-    p = Page(src)
-    t = re.sub(r"<<[^\n]*>>\n?", "", p.text)
-
-    def get(pat):
-        m = re.search(pat, t)
-        return " ".join(m[1].split()) if m else ""
-
-    def yen(label):
-        v = get(rf"{label}\s*([\d,]+)\s*円")
-        return int(v.replace(",", "")) if v else ""
-
-    head = re.search(r"([\d,]+(?:億[\d,]*)?)万円\s*(\S+)\s+[\d,.]+\s*m", t)
-    address = get(r"所在地\s*\(地番\)\s*([\s\S]+?)\s*\n(?:住居表示|評価上の交通|参考交通|延床面積|専有面積|土地面積)")
-    address = address.removeprefix("北海道").strip()
-    if WARD not in address:
-        raise RuntimeError(f"物件 {num} の所在地を読み取れません")
-    name = re.search(r"「(.+?)」", p.title)
-    if name:
-        address += f"（{name[1]}）"
-    bid = dates(t, "入札期間", 2)
-    bit = next((h for h in p.links if h.startswith("https://www.bit.courts.go.jp/app/detail/")), "")
-    price = yen("売却基準価額") or (int(head[1].replace(",", "")) * 10000 if head and "億" not in head[1] else "")
-    if not price:
-        raise RuntimeError(f"物件 {num} の価格を読み取れません")
-    return {
-        "id": num, "address": address, "type": head[2] if head else "",
-        "price": price, "minBid": yen("買受可能価額"), "deposit": yen("買受申出保証額"),
-        "floor": get(r"(?:延床面積|専有面積)[^\d\n]*\s*([\d,.]+)\s*m"),
-        "land": get(r"土地面積[^\d\n]*\s*([\d,.]+)\s*m"),
-        "layout": get(r"間取り\s*(\d+[SLDKR+]+)"),
-        "built": get(r"築年月\s*([^\n]+)"), "occupancy": get(r"占有者\s*([^\n]+)"),
-        "caseNo": get(r"事件番号\s*([^\n]+)"),
-        "viewFrom": dates(t, "閲覧開始日", 1)[0], "bidFrom": bid[0], "bidTo": bid[1],
-        "open": dates(t, "開札日", 1)[0], "url": f"{BASE}/auction/{num}.html", "bit": bit,
-    }
+def parse(src):
+    """一覧の全物件のうち清田区のものを返す。"""
+    items = Page(src).items
+    out, readable = [], 0
+    for it in items:
+        t = " ".join(it["text"])
+        key = next((m for h in it["links"] if (m := re.search(r"/(?:map|dl)/(\d+)/(\d+)/", h))), None)
+        addr = next((x for x in it["text"] if re.match(r"札幌市\S+区", x) and not x.endswith("の競売物件")), "")
+        price = re.search(r"売却基準価額\s*:\s*([\d,]+)\s*円", t)
+        if not (key and addr and price):
+            continue
+        readable += 1
+        if WARD not in addr:
+            continue
+        d = [datetime.date(*map(int, x)).isoformat() for x in re.findall(r"(\d{4})年(\d+)月(\d+)日", t)][:2]
+        sold = re.search(r"売却結果\s*:\s*([\d,]+)\s*円", t)
+        bids = re.search(r"入札数\s*:\s*(\d+)", t)
+        kind = re.search(r"種別\s*:\s*(\S+)", t)
+        case = re.search(r"(?:令和|平成)\d+年\s*\(.\)\s*第\d+号", t)
+        court, unit = key[1], key[2]
+        base = int(price[1].replace(",", ""))
+        out.append({
+            "id": unit, "address": addr, "type": kind[1] if kind else "", "price": base,
+            "minBid": base * 8 // 10,  # 買受可能価額は基準価額の8割（民事執行法60条3項）
+            "caseNo": case[0] if case else "", "bidFrom": d[0] if d else "", "bidTo": d[1] if len(d) > 1 else "",
+            "url": f"https://opendata-web.site/keibai/91/map/{court}/{unit}/",
+            "bit": f"https://www.bit.courts.go.jp/app/detail/pd001/h04?courtId={court}&saleUnitId={unit}",
+            "past": bool(sold) or "過去" in " ".join(it["text"][it["text"].index(addr):]).split("売却基準価額")[0],
+            "sold": int(sold[1].replace(",", "")) if sold else 0, "bids": int(bids[1]) if bids else 0})
+    if readable < 20:
+        raise RuntimeError(f"一覧ページの形が想定と違います（読めた物件 {readable} 件）")
+    return out
 
 
 def town(address):
@@ -123,32 +89,40 @@ def town(address):
     return m[0] if m else TOWN
 
 
-def run(data, get=fetch, now=None, wait=3):
+def run(data, get=fetch, now=None):
     now = now or datetime.datetime.now(JST)
     today = now.date().isoformat()
-    q = f"{BASE}/auction/find?" + urllib.parse.urlencode({"pid": 1, "q": WARD})
-    ids, last = find_ids(get(q))
-    for n in range(2, min(last, 10) + 1):
-        time.sleep(wait)
-        ids += [i for i in find_ids(get(f"{q}&page={n}"))[0] if i not in ids]
+    limit = (now.date() - datetime.timedelta(days=4)).isoformat()  # 締切後も開札ごろまでは残す
+    rows = parse(get(SOURCE))
     old = {x["id"]: x for x in data["live"]}
-    live = []
-    for i in ids:
-        time.sleep(wait)
-        x = parse_detail(i, get(f"{BASE}/auction/{i}.html"))
-        x["firstSeen"] = old.get(i, {}).get("firstSeen", today)
-        live.append(x)
+    live, seen = [], {}
+    for x in rows:
+        seen[x["id"]] = x
+        if x["past"] or not x["bidTo"] or x["bidTo"] < limit:
+            continue
+        x = {k: v for k, v in x.items() if k not in ("past", "sold", "bids")}
+        o = old.get(x["id"], {})
+        # 日程が変わったら（特別売却など）、前の開札日は使わない
+        if o.get("bidTo") != x["bidTo"]:
+            o = {k: v for k, v in o.items() if k not in ("open", "deposit")}
+        live.append({"firstSeen": today, **o, **x})
+    ids = {x["id"] for x in live}
     new = [x for x in live if x["id"] not in old]
     gone = [x for x in old.values() if x["id"] not in ids]
     for x in gone:
-        if TOWN in x["address"] and not any(h["url"] == x["url"] for h in data["history"]):
+        if TOWN in x["address"] and not any(h.get("id") == x["id"] for h in data["history"]):
             data["history"].insert(0, {
-                "date": x["viewFrom"] or x["firstSeen"], "town": town(x["address"]), "type": x["type"],
-                "area": x["floor"] or x["land"], "price": x["price"], "result": "掲載終了", "url": x["url"]})
+                "id": x["id"], "date": x.get("viewFrom") or x["firstSeen"], "town": town(x["address"]),
+                "type": x["type"], "area": x.get("floor") or x.get("land") or "", "price": x["price"],
+                "result": "掲載終了", "url": x["url"]})
+    for h in data["history"]:
+        r = seen.get(h.get("id"))
+        if r and r["sold"] and not h.get("sold"):
+            h.update(result="売却", sold=r["sold"], bids=r["bids"])
     note = "、".join([f"新着: {x['address']}" for x in new] + [f"掲載終了: {x['address']}" for x in gone]) or "変化なし"
     entry = {"date": today, "hiraoka": sum(TOWN in x["address"] for x in live), "kiyota": len(live), "note": note}
-    data.update(checkedAt=now.isoformat(timespec="seconds"), ok=True, live=live,
-                log=([entry] + [e for e in data["log"] if e["date"] != today or e["note"] not in ("変化なし", "取得失敗", note)])[:14])
+    keep = [e for e in data["log"] if e["date"] != today or e["note"] not in ("変化なし", "取得失敗", note)]
+    data.update(checkedAt=now.isoformat(timespec="seconds"), ok=True, live=live, log=([entry] + keep)[:14])
     return [x for x in new if TOWN in x["address"]]
 
 
@@ -172,8 +146,8 @@ def main():
         with open("new.md", "w", encoding="utf-8") as f:
             for x in hits:
                 f.write(f"## {x['address']}\n\n- 種別: {x['type']}\n- 売却基準価額: {x['price']:,}円\n"
-                        f"- 入札期間: {x['bidFrom']} 〜 {x['bidTo']}\n- 開札日: {x['open']}\n- 掲載ページ: {x['url']}\n"
-                        f"- 3点セット（裁判所BIT）: {x['bit'] or 'https://www.bit.courts.go.jp/'}\n\n")
+                        f"- 入札期間: {x['bidFrom']} 〜 {x['bidTo']}\n- 掲載ページ: {x['url']}\n"
+                        f"- 3点セット（裁判所BIT）: {x['bit']}\n\n")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"failed={str(failed).lower()}\nhits={len(hits)}\n")
