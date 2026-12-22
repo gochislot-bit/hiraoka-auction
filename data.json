@@ -1,35 +1,14 @@
 {
- "checkedAt": "2026-12-22T19:41:00+09:00",
+ "checkedAt": "2026-12-22T23:00:44+09:00",
  "live": [
   {
-   "address": "札幌市清田区里塚三条六丁目 263番263",
-   "bidFrom": "2027-01-08",
-   "bidTo": "2027-01-18",
-   "built": "1984年11月",
-   "caseNo": "令和08年(ケ)第57号",
-   "deposit": 1654000,
    "firstSeen": "2026-12-22",
-   "floor": "120.90",
-   "id": "00000025654",
-   "land": "201.60",
-   "layout": "4LDK",
-   "minBid": 6616000,
-   "occupancy": "債務者・所有者",
-   "open": "2027-01-21",
-   "price": 8270000,
-   "type": "戸建て",
-   "url": "https://opendata-web.site/keibai/91/map/38111/00000025654/",
-   "viewFrom": "2026-12-18",
-   "bit": "https://www.bit.courts.go.jp/app/detail/pd001/h04?courtId=38111&saleUnitId=00000025654"
-  },
-  {
-   "address": "札幌市清田区北野一条二丁目 112番地1（ロピア北野II）",
+   "address": "札幌市清田区北野一条二丁目 112番地1",
    "bidFrom": "2027-01-08",
    "bidTo": "2027-01-18",
    "built": "1995年",
    "caseNo": "令和08年(ケ)第66号",
    "deposit": 1266000,
-   "firstSeen": "2026-12-22",
    "floor": "67.27",
    "id": "00000025651",
    "land": "",
@@ -42,9 +21,36 @@
    "url": "https://opendata-web.site/keibai/91/map/38111/00000025651/",
    "viewFrom": "2026-12-18",
    "bit": "https://www.bit.courts.go.jp/app/detail/pd001/h04?courtId=38111&saleUnitId=00000025651"
+  },
+  {
+   "firstSeen": "2026-12-22",
+   "address": "札幌市清田区里塚三条六丁目 263番263",
+   "bidFrom": "2027-01-08",
+   "bidTo": "2027-01-18",
+   "built": "1984年11月",
+   "caseNo": "令和08年(ケ)第57号",
+   "deposit": 1654000,
+   "floor": "120.90",
+   "id": "00000025654",
+   "land": "201.60",
+   "layout": "4LDK",
+   "minBid": 6616000,
+   "occupancy": "債務者・所有者",
+   "open": "2027-01-21",
+   "price": 8270000,
+   "type": "戸建て",
+   "url": "https://opendata-web.site/keibai/91/map/38111/00000025654/",
+   "viewFrom": "2026-12-18",
+   "bit": "https://www.bit.courts.go.jp/app/detail/pd001/h04?courtId=38111&saleUnitId=00000025654"
   }
  ],
  "log": [
+  {
+   "date": "2026-12-22",
+   "hiraoka": 0,
+   "kiyota": 2,
+   "note": "変化なし"
+  },
   {
    "date": "2026-12-22",
    "hiraoka": 0,
