@@ -1,0 +1,50 @@
+name: 毎朝の競売チェック
+on:
+  schedule:
+    - cron: "17 22 * * *" # 日本時間 7:17
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  issues: write
+concurrency:
+  group: check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: 物件を確認
+        id: check
+        run: python3 check.py
+      - name: 結果を保存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || git commit -m "物件データを更新"
+          git push
+      - name: 平岡の新着を知らせる
+        if: steps.check.outputs.hits != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "平岡に新着 ${{ steps.check.outputs.hits }}件" --body-file new.md --assignee "${{ github.repository_owner }}"
+      - name: 公開用ファイルをまとめる
+        run: mkdir site && cp index.html data.json site/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: 取得に失敗していたらメールで気づけるようにする
+        if: steps.check.outputs.failed == 'true'
+        run: exit 1
