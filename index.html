@@ -33,7 +33,22 @@ header svg{width:100%;height:auto;display:block}
 <svg id="tree" viewBox="0 0 420 260" role="img" aria-label="梅の枝。平岡に物件が出た数だけ花が咲く"></svg>
 </div></header>
 <main class="w">
-<section id="hs"><h2>平岡の物件</h2><div id="hira"></div></section>
+<section id="hs"><h2>平岡の競売物件</h2><div id="hira"></div></section>
+<style>
+#sale{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:16px}
+#sale a{display:block;padding:14px 16px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+#sale a:hover{border-color:var(--plum)}#sale b{display:block;color:var(--plum);font-size:18px}#sale span{color:var(--sub);font-size:14px}
+</style>
+<section><h2>平岡で売り出し中の物件</h2>
+<p class="sub">競売ではない、通常の売り物件です。各サイトの最新の一覧が開きます。</p>
+<div id="sale">
+<a href="https://www.homes.co.jp/kodate/chuko/hokkaido/sapporo_kiyota-city/00857355B4-town/list/"><b>中古一戸建て</b><span>LIFULL HOME'S・平岡だけ</span></a>
+<a href="https://www.homes.co.jp/mansion/chuko/hokkaido/sapporo_kiyota-city/00857355B4-town/list/"><b>中古マンション</b><span>LIFULL HOME'S・平岡だけ</span></a>
+<a href="https://www.homes.co.jp/tochi/hokkaido/sapporo_kiyota-city/00857355B4-town/list/"><b>土地</b><span>LIFULL HOME'S・平岡だけ</span></a>
+<a href="https://suumo.jp/b/kodate/kw/%E6%B8%85%E7%94%B0%E5%8C%BA%E3%80%80%E5%B9%B3%E5%B2%A1%E3%80%80%E4%B8%AD%E5%8F%A4%E3%80%80%E6%88%B8%E5%BB%BA/"><b>中古一戸建て</b><span>SUUMO・「清田区 平岡」の検索結果</span></a>
+<a href="https://suumo.jp/chukoikkodate/hokkaido_/sc_sapporoshikiyota/oz_01110048/"><b>中古一戸建て（平岡公園東）</b><span>SUUMO・平岡公園東だけ</span></a>
+<a href="https://www.athome.co.jp/kodate/chuko/hokkaido/sapporo_kiyota-city/list/"><b>中古一戸建て</b><span>アットホーム・清田区全体</span></a>
+</div></section>
 <style>
 .it{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 32px;padding:20px 0;border-top:1px solid var(--line)}
 .it:first-child{border-top:0}.it h3{font-size:19px;font-weight:700}
@@ -44,7 +59,7 @@ dl{display:grid;grid-template-columns:7em minmax(0,1fr);margin:6px 0;font-size:1
 @media(max-width:600px){.it{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section><h2>清田区のほかの地区</h2><div id="kiyo"></div></section>
-<section><h2>自分で直接確認する</h2>
+<section><h2>競売を自分で直接確認する</h2>
 <p class="sub">入札を考えるときは、必ず裁判所の公式サイト（BIT）で3点セットを確認してください。</p>
 <div style="display:flex;flex-wrap:wrap;gap:0 28px">
 <a class="lk" href="https://www.bit.courts.go.jp/">BIT（裁判所の公式）</a>
@@ -96,7 +111,7 @@ const hist=d=>{H=d.rows||[];if(!H.length)return;const c={},ys=H.map(x=>+x.date.s
  for(let y=a;y<=z;y++)h+=`<div>${c[y]||0}<i style="height:${(c[y]||0)/m*95}px"></i>${String(y).slice(2)}年</div>`;
  $('yr').innerHTML=h;$('hn').textContent=`${a}年以降の掲載は${H.length}件。日付は公告（閲覧開始）日、金額は掲載価格（競売は売却基準価額）です。`;past()};
 const cur=d=>{const L=d.live||[],h=L.filter(x=>/平岡/.test(x.address)),k=L.filter(x=>!/平岡/.test(x.address));
- $('big').textContent=h.length?`いま${h.length}件出ています`:'いまは0件です';tree(h.length);
+ $('big').textContent=h.length?`競売が${h.length}件出ています`:'競売はいま0件です';tree(h.length);
  const t=new Date(d.checkedAt);$('when').textContent='最終チェック '+t.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
  const old=Date.now()-t>36*36e5;$('warn').hidden=!(old||d.ok===false);
  $('warn').textContent=d.ok===false?'前回の自動チェックに失敗しました。下のリンクから直接確認してください。':'1日以上更新されていません。下のリンクから直接確認してください。';
