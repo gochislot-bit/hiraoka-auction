@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>平岡 競売チェック</title>
-<meta name="claude:search" content="札幌市清田区平岡の競売物件を毎日確認するページ。平岡と清田区全体の公告中物件、入札期間、売却基準価額、過去の出品履歴を一覧で見る。梅の枝の絵が目印の競売ウォッチ、不動産トラッカー。">
+<title>平岡 戸建てチェック</title>
+<meta name="description" content="札幌市清田区平岡の戸建て。競売と売り出し中の件数、前日との差分を毎朝更新。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#190d13);--ink:light-dark(#2a1019,#f8e9ee);--sub:light-dark(#73525e,#c9a5b2);--line:light-dark(#e5d3d9,#4a2a37);--plum:light-dark(#a3174b,#ff8fb3);--field:light-dark(#a3174b,#5f0d2c)}
@@ -17,35 +17,38 @@ a{color:var(--plum)}.sub{color:var(--sub);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{background:var(--field);color:#fff}
-header .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:20px;padding-top:28px;padding-bottom:28px}
+header{background:var(--field);color:#fff}header a{color:inherit}
+header .w{position:relative;padding-top:24px;padding-bottom:24px;overflow:hidden}
 h1{font-size:18px;font-weight:700}
-#big{font-size:clamp(34px,6vw,52px);font-weight:900;line-height:1.15;margin:14px 0 12px}
+#tree{position:absolute;right:0;top:-6px;width:250px;opacity:.9}
+.top{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:18px 0 14px;max-width:660px}
+.top a{display:block;text-decoration:none;padding-right:20px}.top a+a{border-left:1px solid #ffffff66;padding-left:24px}
+.top span{display:block;font-size:17px;font-weight:700}.top b{display:block;font-size:clamp(52px,11vw,84px);font-weight:900;line-height:1.1}
+.top b small{font-size:.36em;margin-left:4px}.top em{display:block;font-style:normal;font-size:14px;min-height:1.6em}
+#df{position:relative;background:#fff;color:#4a0f26;margin-top:14px;padding:12px 16px}
+#df h2{font-size:16px;margin:0}#df p{font-size:15px}#df strong{font-weight:900}#df a{color:#a3174b;font-weight:700;display:inline-block;padding:6px 14px 6px 0}
 #warn{background:#fff;color:#7a0f36;padding:8px 12px;margin-top:12px;font-weight:700}
-header svg{width:100%;height:auto;display:block}
-@media(max-width:600px){header .w{grid-template-columns:minmax(0,1fr)}header svg{max-width:300px;margin:auto}}
+@media(max-width:760px){#tree{width:110px;opacity:.6}.top a{padding-right:10px}.top a+a{padding-left:16px}}
 </style>
-<header><div class="w"><div>
-<h1>札幌市清田区平岡 戸建ての競売チェック</h1>
-<p id="big" aria-live="polite">読み込み中…</p>
-<p id="when"></p><p id="warn" hidden></p>
-</div>
-<svg id="tree" viewBox="0 0 420 260" role="img" aria-label="梅の枝。平岡に物件が出た数だけ花が咲く"></svg>
-</div></header>
+<header><div class="w"><svg id="tree" viewBox="0 0 420 260" role="img" aria-label="梅の枝。平岡に競売物件が出た数だけ花が咲く"></svg>
+<h1>札幌市清田区平岡の戸建て</h1>
+<div class="top" aria-live="polite"><a href="#auction"><span>競売</span><b id="na">–</b><em id="sa"></em></a><a href="#onsale"><span>売り出し中</span><b id="ns">–</b><em id="ss"></em></a></div>
+<p id="when">読み込み中…</p><p id="warn" hidden></p>
+<div id="df" hidden></div></div></header>
 <main class="w">
-<section id="hs"><h2>平岡の競売（戸建て）</h2><div id="hira"></div></section>
 <style>
 #sale{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:16px}
 #sale a{display:block;padding:14px 16px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
 #sale a:hover{border-color:var(--plum)}#sale b{display:block;color:var(--plum);font-size:18px}#sale span{color:var(--sub);font-size:14px}
 </style>
-<section><h2>平岡で売り出し中の一戸建て</h2>
-<p class="sub">競売ではない、通常の売り物件です。各サイトの最新の一覧が開きます。</p>
+<section id="onsale"><h2>平岡で売り出し中の一戸建て</h2>
+<p class="sub" id="sn">各サイトの最新の一覧が開きます。</p>
 <div id="sale">
 <a href="https://suumo.jp/jj/bukken/ichiran/JJ012FC001/?ar=010&amp;bs=021&amp;ta=01&amp;sc=01110&amp;oz=01110037&amp;oz=01110038&amp;oz=01110039&amp;oz=01110040&amp;oz=01110041&amp;oz=01110042&amp;oz=01110043&amp;oz=01110044&amp;oz=01110045&amp;oz=01110046&amp;oz=01110048&amp;cn=9999999&amp;et=9999999&amp;hb=0&amp;ht=9999999&amp;kb=1&amp;km=1&amp;kt=9999999&amp;mb=0&amp;mt=9999999&amp;ni=9999999&amp;pc=100&amp;pj=1&amp;po=5&amp;tb=0&amp;tt=9999999"><b>中古一戸建て</b><span>SUUMO・平岡だけ</span></a>
 <a href="https://suumo.jp/jj/bukken/ichiran/JJ012FC001/?ar=010&amp;bs=020&amp;ta=01&amp;sc=01110&amp;oz=01110037&amp;oz=01110038&amp;oz=01110039&amp;oz=01110040&amp;oz=01110041&amp;oz=01110042&amp;oz=01110043&amp;oz=01110044&amp;oz=01110045&amp;oz=01110046&amp;oz=01110048&amp;cn=9999999&amp;et=9999999&amp;hb=0&amp;ht=9999999&amp;kb=1&amp;km=1&amp;kt=9999999&amp;mb=0&amp;mt=9999999&amp;ni=9999999&amp;pc=100&amp;pj=1&amp;po=5&amp;tb=0&amp;tt=9999999"><b>新築一戸建て</b><span>SUUMO・平岡だけ</span></a>
 <a href="https://www.homes.co.jp/kodate/chuko/hokkaido/sapporo_kiyota-city/00857355B4-town/list/"><b>中古一戸建て</b><span>LIFULL HOME'S・平岡だけ</span></a>
 </div></section>
+<section id="auction"><h2>平岡の競売（戸建て）</h2><div id="hira"></div></section>
 <style>
 .it{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 32px;padding:20px 0;border-top:1px solid var(--line)}
 .it:first-child{border-top:0}.it h3{font-size:19px;font-weight:700}
@@ -74,7 +77,7 @@ dl{display:grid;grid-template-columns:7em minmax(0,1fr);margin:6px 0;font-size:1
 <section><h2>平岡の過去の競売（戸建て）</h2><p class="sub" id="hn"></p>
 <div id="yr"></div><div id="past"></div></section>
 <section style="border:0"><h2>チェックの記録</h2><div id="log" class="sub"></div>
-<p class="sub" style="margin-top:14px">民間サイト「オープンポータル（opendata-web.site）」の掲載内容をもとに更新しています。毎朝1回更新します。掲載の遅れや漏れがありえます。</p></section>
+<p class="sub" style="margin-top:14px">競売は民間サイト「オープンポータル（opendata-web.site）」、売り出し中の件数はSUUMOの掲載をもとにしています。毎朝1回更新します。掲載の遅れや漏れがありえます。</p></section>
 </main>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -103,15 +106,26 @@ const hist=d=>{H=d.rows||[];if(!H.length)return;const c={},ys=H.map(x=>+x.date.s
  const a=Math.min(...ys),z=Math.max(...ys,new Date().getFullYear()),m=Math.max(...Object.values(c));let h='';
  for(let y=a;y<=z;y++)h+=`<div>${c[y]||0}<i style="height:${(c[y]||0)/m*95}px"></i>${String(y).slice(2)}年</div>`;
  $('yr').innerHTML=h;$('hn').textContent=`${a}年以降の戸建ての掲載は${H.length}件。日付は公告（閲覧開始）日、金額は掲載価格（競売は売却基準価額）です。`;past()};
+const cnt=(i,n)=>$(i).innerHTML=n==null?'–':n+'<small>件</small>';
+const md=s=>{const x=day(s);return x?x.getMonth()+1+'月'+x.getDate()+'日':''};
+const pm=(a,r)=>a||r?`<strong>${[a?'新着 '+a+'件':'',r?'終了 '+r+'件':''].filter(Boolean).join('・')}</strong>`:'変化なし';
+const top2=(d,h)=>{const s=d.sale||{},n=s.used==null?null:s.used+s.new;cnt('na',h.length);cnt('ns',n);
+ $('sa').textContent='公告中';$('ss').textContent=n==null?'':`中古 ${s.used}・新築 ${s.new}`;
+ const a=d.auctionDiff,x=s.diff,R=[];
+ if(a)R.push(`<p>競売：${pm(a.added.length,a.removed)}</p>`);
+ if(x){R.push(`<p>売り出し中：${pm(x.added.length,x.removed)}</p>`);if(x.added.length)R.push('<p>'+x.added.slice(0,12).filter(v=>/^\d+$/.test(v[1])).map((v,i)=>`<a href="https://suumo.jp/${v[0]==='new'?'ikkodate':'chukoikkodate'}/hokkaido_/sc_sapporoshikiyota/nc_${v[1]}/">新着${i+1}（${v[0]==='new'?'新築':'中古'}）</a>`).join('')+'</p>')}
+ else if(n!=null)R.push('<p>売り出し中：比較は次の朝の更新から始まります</p>');
+ $('df').hidden=!R.length;const b=a?.date||s.baseDate;$('df').innerHTML=`<h2>前日との差分${b?`（${md(b)}と比べて）`:''}</h2>`+R.join('');
+ if(n!=null)$('sn').textContent=`SUUMO掲載分で${n}件（掲載は${s.listings}件。同じ家の重複はまとめて数えています）。`+(s.ok===false?`今回は数えられなかったため、${md(s.checkedAt)}時点の件数です。`:'')+'下から最新の一覧が開きます。'};
 const cur=d=>{const L=d.live||[],h=L.filter(x=>/平岡/.test(x.address)),k=L.filter(x=>!/平岡/.test(x.address));
- $('big').textContent=h.length?`競売が${h.length}件出ています`:'競売はいま0件です';tree(h.length);
+ top2(d,h);tree(h.length);
  const t=new Date(d.checkedAt);$('when').textContent='最終チェック '+t.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
  const old=Date.now()-t>36*36e5;$('warn').hidden=!(old||d.ok===false);
  $('warn').textContent=d.ok===false?'前回の自動チェックに失敗しました。下のリンクから直接確認してください。':'1日以上更新されていません。下のリンクから直接確認してください。';
  $('hira').innerHTML=h.map(item).join('')||'<p>公告中の物件はありません。出たらここに表示します。</p>';
  $('kiyo').innerHTML=k.map(item).join('')||'<p>公告中の物件はありません。</p>';
  $('log').innerHTML=(d.log||[]).map(x=>`<div>${esc(x.date)}　平岡 ${esc(x.hiraoka)}件・清田区全体 ${esc(x.kiyota)}件　${esc(x.note)}</div>`).join('')};
-const fail=()=>{if($('big').textContent==='読み込み中…'){$('big').textContent='読み込めませんでした';$('when').textContent='ページを開き直すか、下のリンクから確認してください。'}};
+const fail=()=>{if($('when').textContent==='読み込み中…')$('when').textContent='読み込めませんでした。ページを開き直すか、下のリンクから確認してください。'};
 const tm=setTimeout(fail,20000);
 fetch('data.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{clearTimeout(tm);cur(d);hist({rows:d.history})}).catch(fail);
 }</script></body></html>
