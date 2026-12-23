@@ -51,7 +51,7 @@ def fetch(url):
 
 
 def parse(src):
-    """一覧の全物件のうち清田区のものを返す。"""
+    """一覧の全物件のうち清田区の戸建てを返す。"""
     items = Page(src).items
     out, readable = [], 0
     for it in items:
@@ -69,6 +69,9 @@ def parse(src):
         bids = re.search(r"入札数\s*:\s*(\d+)", t)
         kind = re.search(r"種別\s*:\s*(\S+)", t)
         case = re.search(r"(?:令和|平成)\d+年\s*\(.\)\s*第\d+号", t)
+        # 戸建てだけを対象にする。種別が読めないものは見落とさないよう残す
+        if kind and "戸建て" not in kind[1]:
+            continue
         court, unit = key[1], key[2]
         base = int(price[1].replace(",", ""))
         out.append({

@@ -3,27 +3,6 @@
  "live": [
   {
    "firstSeen": "2026-12-22",
-   "address": "札幌市清田区北野一条二丁目 112番地1",
-   "bidFrom": "2027-01-08",
-   "bidTo": "2027-01-18",
-   "built": "1995年",
-   "caseNo": "令和08年(ケ)第66号",
-   "deposit": 1266000,
-   "floor": "67.27",
-   "id": "00000025651",
-   "land": "",
-   "layout": "3LDK",
-   "minBid": 5064000,
-   "occupancy": "債務者・所有者",
-   "open": "2027-01-21",
-   "price": 6330000,
-   "type": "マンション",
-   "url": "https://opendata-web.site/keibai/91/map/38111/00000025651/",
-   "viewFrom": "2026-12-18",
-   "bit": "https://www.bit.courts.go.jp/app/detail/pd001/h04?courtId=38111&saleUnitId=00000025651"
-  },
-  {
-   "firstSeen": "2026-12-22",
    "address": "札幌市清田区里塚三条六丁目 263番263",
    "bidFrom": "2027-01-08",
    "bidTo": "2027-01-18",
@@ -48,19 +27,19 @@
   {
    "date": "2026-12-23",
    "hiraoka": 0,
-   "kiyota": 2,
+   "kiyota": 1,
    "note": "変化なし"
   },
   {
    "date": "2026-12-22",
    "hiraoka": 0,
-   "kiyota": 2,
+   "kiyota": 1,
    "note": "変化なし"
   },
   {
    "date": "2026-12-22",
    "hiraoka": 0,
-   "kiyota": 2,
+   "kiyota": 1,
    "note": "初回チェック"
   }
  ],
@@ -111,16 +90,6 @@
    "url": "https://xn--55q36pba3495a.com/auction/226889.html"
   },
   {
-   "age": 24,
-   "area": 87,
-   "date": "2021-10-01",
-   "price": 10210000,
-   "result": "取下",
-   "town": "平岡五条",
-   "type": "マンション",
-   "url": "https://xn--55q36pba3495a.com/auction/198427.html"
-  },
-  {
    "age": 16,
    "area": 117,
    "date": "2021-09-10",
@@ -141,15 +110,6 @@
    "url": "https://xn--55q36pba3495a.com/auction/194364.html"
   },
   {
-   "area": 373,
-   "date": "2020-12-18",
-   "price": 5980000,
-   "result": "売却",
-   "town": "平岡一条",
-   "type": "土地",
-   "url": "https://xn--55q36pba3495a.com/auction/179725.html"
-  },
-  {
    "age": 21,
    "area": 114,
    "date": "2020-07-31",
@@ -158,15 +118,6 @@
    "town": "平岡七条",
    "type": "戸建て",
    "url": "https://xn--55q36pba3495a.com/auction/167867.html"
-  },
-  {
-   "area": 123,
-   "date": "2020-01-30",
-   "price": 11040000,
-   "result": "終了（国税庁公売）",
-   "town": "平岡九条",
-   "type": "土地",
-   "url": "https://xn--55q36pba3495a.com/auction/157663.html"
   },
   {
    "age": 19,
@@ -219,25 +170,6 @@
    "url": "https://xn--55q36pba3495a.com/auction/89570.html"
   },
   {
-   "area": 293,
-   "date": "2017-11-02",
-   "price": 10510000,
-   "result": "売却",
-   "town": "平岡四条",
-   "type": "土地",
-   "url": "https://xn--55q36pba3495a.com/auction/87818.html"
-  },
-  {
-   "age": 21,
-   "area": 73,
-   "date": "2017-09-22",
-   "price": 8960000,
-   "result": "売却",
-   "town": "平岡六条",
-   "type": "マンション",
-   "url": "https://xn--55q36pba3495a.com/auction/84385.html"
-  },
-  {
    "age": 23,
    "area": 96,
    "date": "2017-09-08",
@@ -278,16 +210,6 @@
    "url": "https://xn--55q36pba3495a.com/auction/68828.html"
   },
   {
-   "age": 19,
-   "area": 87,
-   "date": "2016-09-16",
-   "price": 8230000,
-   "result": "売却",
-   "town": "平岡公園東",
-   "type": "マンション",
-   "url": "https://xn--55q36pba3495a.com/auction/49477.html"
-  },
-  {
    "age": 7,
    "area": 134,
    "date": "2016-07-29",
@@ -296,16 +218,6 @@
    "town": "平岡三条",
    "type": "戸建て",
    "url": "https://xn--55q36pba3495a.com/auction/44126.html"
-  },
-  {
-   "age": 18,
-   "area": 73,
-   "date": "2016-05-13",
-   "price": 8060000,
-   "result": "売却",
-   "town": "平岡五条",
-   "type": "マンション",
-   "url": "https://xn--55q36pba3495a.com/auction/37161.html"
   },
   {
    "age": 27,
