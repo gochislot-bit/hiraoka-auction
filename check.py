@@ -105,7 +105,8 @@ def parse_sale(src):
         if not num:
             raise RuntimeError("SUUMOの掲載番号を読み取れません")
         t = " ".join(unicodedata.normalize("NFKC", re.sub(r"<[^>]+>", " ", p)).split())
-        if "建築条件付土地" in t:
+        # 最後の物件のうしろにはおすすめ欄が続くので、面積より前の見出し部分だけで判断する
+        if "建築条件付土地" in t.split("土地面積")[0]:
             out[num[1]] = None
             continue
         land = re.search(r"土地面積\s*([\d.,]+)\s*m", t)
